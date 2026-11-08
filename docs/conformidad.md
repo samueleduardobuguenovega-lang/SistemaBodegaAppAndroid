@@ -96,7 +96,7 @@ permisos rige sin volver a iniciar sesión.
 
 ## Esquema de datos
 
-El esquema se mantiene en la **versión 5**. La migración de `onUpgrade` es incremental e
+El esquema se mantiene en la **versión 7**. La migración de `onUpgrade` es incremental e
 idempotente: cada paso comprueba con `PRAGMA table_info` si la columna ya está
 (`DatabaseHelper.columnaExisteEnTabla` / `agregarColumnaSiFalta`), de modo que un `ALTER TABLE`
 interrumpido a medias se reintenta en el siguiente arranque en lugar de dejarse caer.
@@ -108,10 +108,21 @@ instalación que se actualizara, administrador incluido. El relleno replica el m
 anterior —`Administrador` recibe los cinco módulos y el resto los de inventario—, solo toca las
 filas vacías, y la ruta v4→v5 está simulada contra SQLite en `simular_migracion_v5.py`.
 
+`onUpgrade` no puede reparar una base que **ya** quedó marcada como migrada: solo corre si la
+versión guardada en el archivo es menor que la del helper. Por eso una base marcada v5, v6 o v7
+sin la columna no se volvía a migrar nunca y el primer `SELECT permisos` del login moría con
+`no such column: permisos`; pasa cuando el número de versión sube en una copia del helper y el
+`ALTER` no lo acompaña, o cuando un merge deja un helper viejo encima del nuevo. `onOpen`
+comprueba la columna con `PRAGMA table_info` y, si falta, la agrega y rellena los roles
+(`DatabaseHelper.repararPermisosDeRol`); con el esquema completo es una lectura de metadatos y no
+hace nada. La reparación está simulada contra SQLite en `simular_reparacion_permisos.py`.
+
 | Versión | Cambio |
 | --- | --- |
 | v4 | `MOVIMIENTO.id_proveedor` para asociar la entrada a su proveedor |
 | v5 | `ROL.permisos` para los módulos habilitados por rol, con relleno de los roles existentes |
+| v6 | `PRODUCTO.codigo_barras` (único cuando se informa) y `PRODUCTO.unidad_medida` |
+| v7 | Índices de SKU, código de barras y movimiento por producto; fechas de `MOVIMIENTO` en formato ordenable |
 
 El rol semilla `Administrador` se inserta con el juego completo de permisos
 (`USUARIOS,PRODUCTOS,CATEGORIAS,PROVEEDORES,MOVIMIENTOS`).
