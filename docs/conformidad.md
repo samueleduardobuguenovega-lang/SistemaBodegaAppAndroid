@@ -125,6 +125,11 @@ hace nada. La reparación está simulada contra SQLite en `simular_reparacion_pe
 | v7 | Índices de SKU, código de barras y movimiento por producto; fechas de `MOVIMIENTO` en formato ordenable |
 | v8 | `MOVIMIENTO.documento` y `MOVIMIENTO.motivo`: la constancia documental de cada entrada o salida (CU-04 / CU-05) |
 
+La ruta v7→v8 está simulada contra SQLite en `tools/simular_migracion_v8.py`: reproduce una base v7
+con un movimiento registrado, aplica los dos `ALTER TABLE` y comprueba que el movimiento sobrevive
+con `NULL` en las columnas nuevas, que uno nuevo guarda documento y motivo, y que repetir el paso no
+duplica columnas.
+
 El rol semilla `Administrador` se inserta con el juego completo de permisos
 (`USUARIOS,PRODUCTOS,CATEGORIAS,PROVEEDORES,MOVIMIENTOS`).
 
