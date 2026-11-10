@@ -9,7 +9,7 @@ documento **Casos de Uso - 1** contra el código de producción de la aplicació
   línea, para que la referencia no quede obsoleta con el próximo cambio.
 - Verificación de compilación: `:app:assembleDebug` y `:app:testDebugUnitTest` con
   `--rerun-tasks` (recompilación completa del árbol de trabajo) en verde:
-  78 pruebas, 0 fallos, 0 errores, 0 omitidas, sobre 13 clases de prueba.
+  95 pruebas, 0 fallos, 0 errores, 0 omitidas, sobre 15 clases de prueba.
 
 ## Módulo de autenticación, usuarios y roles
 
@@ -73,7 +73,7 @@ permisos rige sin volver a iniciar sesión.
 | RF-04 & RF-05 Consultar y buscar | Cumple | `ProductosActivity` observa `DatabaseHelper.observarProductos`; consulta por nombre o SKU en un hilo de trabajo, no en el hilo principal |
 | RF-07 Modificar productos | Cumple | `ProductoFormActivity.guardarEdicion` + `ProductoDao.updateProducto` |
 | RF-08 Deshabilitar productos | Cumple | `ProductoDao.updateProductoEstado` (baja lógica: `activo = 0`, sin borrar la fila) |
-| Entradas y salidas de stock | Cumple | `ProductoFormActivity` + `dialog_movimiento_stock.xml` + `ProductoDao.actualizarStock`, que rechaza la salida sin stock suficiente |
+| Entradas y salidas de stock | Cumple | `MovimientoStockDialog` (implementación única que abren `ProductosActivity` y `ProductoFormActivity`) + `dialog_movimiento_stock.xml` + `ProductoDao.actualizarStock`, que rechaza la salida sin stock suficiente y guarda proveedor, documento y motivo |
 
 ### SKU automático y proveedor opcional
 
@@ -96,7 +96,7 @@ permisos rige sin volver a iniciar sesión.
 
 ## Esquema de datos
 
-El esquema se mantiene en la **versión 7**. La migración de `onUpgrade` es incremental e
+El esquema se mantiene en la **versión 8**. La migración de `onUpgrade` es incremental e
 idempotente: cada paso comprueba con `PRAGMA table_info` si la columna ya está
 (`DatabaseHelper.columnaExisteEnTabla` / `agregarColumnaSiFalta`), de modo que un `ALTER TABLE`
 interrumpido a medias se reintenta en el siguiente arranque en lugar de dejarse caer.
@@ -123,6 +123,7 @@ hace nada. La reparación está simulada contra SQLite en `simular_reparacion_pe
 | v5 | `ROL.permisos` para los módulos habilitados por rol, con relleno de los roles existentes |
 | v6 | `PRODUCTO.codigo_barras` (único cuando se informa) y `PRODUCTO.unidad_medida` |
 | v7 | Índices de SKU, código de barras y movimiento por producto; fechas de `MOVIMIENTO` en formato ordenable |
+| v8 | `MOVIMIENTO.documento` y `MOVIMIENTO.motivo`: la constancia documental de cada entrada o salida (CU-04 / CU-05) |
 
 El rol semilla `Administrador` se inserta con el juego completo de permisos
 (`USUARIOS,PRODUCTOS,CATEGORIAS,PROVEEDORES,MOVIMIENTOS`).
@@ -155,7 +156,7 @@ El rol semilla `Administrador` se inserta con el juego completo de permisos
 
 ## Límites conocidos
 
-- **Pruebas:** las 78 pruebas unitarias del módulo verifican estructura (presencia de
+- **Pruebas:** las 95 pruebas unitarias del módulo verifican estructura (presencia de
   métodos, de columnas del esquema y de cadenas en los recursos), no comportamiento en
   ejecución. No hay pruebas instrumentadas ni Robolectric, por lo que las correcciones de
   base de datos están verificadas por compilación y revisión del código, no por ejecución
