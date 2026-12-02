@@ -66,4 +66,33 @@ public final class EdgeToEdgeInsets {
         }
         apply(activity, activity.findViewById(viewId));
     }
+
+    /**
+     * Reserva el alto de la barra de navegacion y del gesto del sistema.
+     *
+     * Para hojas y dialogos que no son la raiz de la activity (una
+     * BottomSheetDialog vive en su propia ventana y no hereda el padding de la
+     * pantalla): sin esto la ultima accion queda debajo de la barra.
+     *
+     * @param root vista cuya ultima fila tiene que quedar visible
+     */
+    public static void applyBottom(View root) {
+        if (root == null) {
+            return;
+        }
+
+        final int left = root.getPaddingLeft();
+        final int top = root.getPaddingTop();
+        final int right = root.getPaddingRight();
+        final int bottom = root.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(left, top, right, bottom + bars.bottom);
+            return insets;
+        });
+
+        ViewCompat.requestApplyInsets(root);
+    }
 }

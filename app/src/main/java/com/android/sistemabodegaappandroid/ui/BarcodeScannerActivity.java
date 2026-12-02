@@ -309,14 +309,16 @@ public class BarcodeScannerActivity extends AppCompatActivity {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_producto_escaneado, null);
         dialog.setContentView(dialogView);
+        // La hoja vive en su propia ventana: sin reservar la barra de
+        // navegación, «Seguir escaneando» queda debajo del gesto del sistema.
+        EdgeToEdgeInsets.applyBottom(dialogView);
 
         TextView tvNombre = dialogView.findViewById(R.id.tvEscaneadoNombre);
         TextView tvSku = dialogView.findViewById(R.id.tvEscaneadoSku);
         TextView tvCategoria = dialogView.findViewById(R.id.tvEscaneadoCategoria);
         TextView tvStock = dialogView.findViewById(R.id.tvEscaneadoStock);
 
-        MaterialButton btnEntrada = dialogView.findViewById(R.id.btnEscaneadoEntrada);
-        MaterialButton btnSalida = dialogView.findViewById(R.id.btnEscaneadoSalida);
+        MaterialButton btnRegistrar = dialogView.findViewById(R.id.btnEscaneadoRegistrar);
         MaterialButton btnDetalle = dialogView.findViewById(R.id.btnEscaneadoVerDetalle);
         MaterialButton btnCerrar = dialogView.findViewById(R.id.btnEscaneadoCerrar);
 
@@ -325,16 +327,15 @@ public class BarcodeScannerActivity extends AppCompatActivity {
         tvCategoria.setText(getString(R.string.label_categoria, producto.getNombreCategoria() != null ? producto.getNombreCategoria() : getString(R.string.sin_categoria)));
         tvStock.setText("Stock Actual: " + producto.getStockActual() + " (Mínimo: " + producto.getStockMinimo() + ")");
 
-        // Entrada y Salida registran el movimiento sin cerrar el escáner; Ver
-        // detalle sigue abriendo el formulario del producto.
+        // Una sola acción de registro: abre el diálogo de movimiento con la
+        // entrada preseleccionada y el usuario cambia a salida ahí dentro.
+        // Ver detalle sigue abriendo el formulario del producto.
         final boolean[] accionElegida = {false};
-        View.OnClickListener registrar = v -> {
+        btnRegistrar.setOnClickListener(v -> {
             accionElegida[0] = true;
             dialog.dismiss();
-            abrirMovimiento(producto, tipoDeMovimiento(v.getId()));
-        };
-        btnEntrada.setOnClickListener(registrar);
-        btnSalida.setOnClickListener(registrar);
+            abrirMovimiento(producto, TipoMovimiento.ENTRADA);
+        });
 
         btnDetalle.setOnClickListener(v -> {
             accionElegida[0] = true;
@@ -401,19 +402,9 @@ public class BarcodeScannerActivity extends AppCompatActivity {
     }
 
     /**
-     * Tipo de movimiento que corresponde a cada botón del panel del producto.
-     * null cuando el botón no registra stock (Ver detalle).
+     * Abre el formulario del producto y cierra el escáner: desde el detalle el
+     * usuario sigue trabajando en la pantalla de productos.
      */
-    public static TipoMovimiento tipoDeMovimiento(int idBoton) {
-        if (idBoton == R.id.btnEscaneadoEntrada) {
-            return TipoMovimiento.ENTRADA;
-        }
-        if (idBoton == R.id.btnEscaneadoSalida) {
-            return TipoMovimiento.SALIDA;
-        }
-        return null;
-    }
-
     private void abrirFormularioYFinalizar(int idProducto) {
         Intent intent = new Intent(this, ProductoFormActivity.class);
         intent.putExtra(ProductoFormActivity.EXTRA_ID_PRODUCTO, idProducto);

@@ -4,6 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:id="@+id/hojaEscaneado"
     android:orientation="vertical"
     android:padding="20dp"
     android:background="@color/surface">
@@ -61,32 +62,16 @@
         android:layout_marginTop="20dp"
         android:orientation="vertical">
 
-        <!-- Entrada rellena y salida tonal: el ámbar queda solo para el
-             escáner. primary #136B39 sobre primary_container #DCEBE0 = 5.33:1. -->
-        <LinearLayout
+        <!-- Una sola acción de registro. El tipo (entrada o salida) se elige
+             dentro del diálogo, en rgTipoMovimiento. Antes había dos botones
+             lado a lado que en pantalla angosta se cortaban a «Registrar» y
+             quedaban iguales. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEscaneadoRegistrar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEscaneadoEntrada"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:text="@string/btn_registrar_entrada"
-                app:backgroundTint="@color/primary"/>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEscaneadoSalida"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:text="@string/btn_registrar_salida"
-                android:textColor="@color/primary"
-                app:backgroundTint="@color/primary_container"/>
-        </LinearLayout>
+            android:layout_height="48dp"
+            android:text="@string/btn_registrar_movimiento"
+            app:backgroundTint="@color/primary"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEscaneadoVerDetalle"

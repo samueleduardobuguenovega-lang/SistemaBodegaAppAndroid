@@ -38,15 +38,11 @@ import java.nio.file.Paths;
 public class EscannerRegistroDirectoTest {
 
     @Test
-    public void entradaYSalidaSeMapeanASuTipoDeMovimiento() {
-        assertEquals("el botón Entrada registra una ENTRADA",
-                TipoMovimiento.ENTRADA,
-                BarcodeScannerActivity.tipoDeMovimiento(R.id.btnEscaneadoEntrada));
-        assertEquals("el botón Salida registra una SALIDA",
-                TipoMovimiento.SALIDA,
-                BarcodeScannerActivity.tipoDeMovimiento(R.id.btnEscaneadoSalida));
-        assertNull("Ver detalle no es un movimiento",
-                BarcodeScannerActivity.tipoDeMovimiento(R.id.btnEscaneadoVerDetalle));
+    public void elBotonUnicoRegistraConEntradaPreseleccionada() throws IOException {
+        String fuente = leer("BarcodeScannerActivity.java");
+        assertTrue("el botón único abre el diálogo con la entrada preseleccionada",
+                fuente.contains("abrirMovimiento(producto, TipoMovimiento.ENTRADA)"));
+        assertFalse("ya no hay dos botones que mapear a un tipo", fuente.contains("tipoDeMovimiento"));
     }
 
     @Test
@@ -65,10 +61,8 @@ public class EscannerRegistroDirectoTest {
         String detalle = bloqueDeBoton(fuente, "btnDetalle.setOnClickListener");
         assertTrue("Ver detalle sigue abriendo el formulario",
                 detalle.contains("abrirFormularioYFinalizar("));
-        assertFalse("Entrada ya no abre el formulario",
-                lineaDe(fuente, "btnEntrada.setOnClickListener").contains("abrirFormularioYFinalizar("));
-        assertFalse("Salida ya no abre el formulario",
-                lineaDe(fuente, "btnSalida.setOnClickListener").contains("abrirFormularioYFinalizar("));
+        assertFalse("Registrar ya no abre el formulario",
+                lineaDe(fuente, "btnRegistrar.setOnClickListener").contains("abrirFormularioYFinalizar("));
     }
 
     /** Línea completa donde aparece el marcador. */

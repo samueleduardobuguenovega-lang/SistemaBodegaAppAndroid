@@ -18,7 +18,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * Hoja del producto escaneado: las cuatro acciones miden 48 dp y existe una
+ * Hoja del producto escaneado: las tres acciones miden 48 dp y existe una
  * salida explícita que no registra nada.
  *
  * Antes las tres acciones quedaban en 40 dp (80 px medidos) y no había ningún
@@ -35,7 +35,7 @@ public class EscanerHojaTest {
     }
 
     @Test
-    public void lasCuatroAccionesMiden48DpYHaySalidaExplicita() {
+    public void lasTresAccionesMiden48DpYHaySalidaExplicita() {
         View hoja = inflarHoja();
 
         hoja.measure(
@@ -43,9 +43,9 @@ public class EscanerHojaTest {
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         hoja.layout(0, 0, hoja.getMeasuredWidth(), hoja.getMeasuredHeight());
 
-        int[] ids = {R.id.btnEscaneadoEntrada, R.id.btnEscaneadoSalida,
+        int[] ids = {R.id.btnEscaneadoRegistrar,
                 R.id.btnEscaneadoVerDetalle, R.id.btnEscaneadoCerrar};
-        String[] nombres = {"entrada", "salida", "ver detalle", "seguir escaneando"};
+        String[] nombres = {"registrar", "ver detalle", "seguir escaneando"};
 
         for (int i = 0; i < ids.length; i++) {
             View boton = hoja.findViewById(ids[i]);
