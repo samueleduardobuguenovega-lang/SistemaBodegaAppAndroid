@@ -40,6 +40,38 @@ public final class FotosDemo {
     private FotosDemo() {
     }
 
+    /**
+     * Copia las fotos de demostración que falten, fuera del hilo principal.
+     * El callback corre en el hilo de la interfaz y solo si de verdad se adjuntó
+     * alguna foto, para no refrescar la lista cuando no hubo cambios.
+     */
+    public static void adjuntarEnSegundoPlano(Context contexto, Runnable alTerminar) {
+        final Context app = contexto.getApplicationContext();
+        new Thread(() -> {
+            int puestas;
+            try {
+                DatabaseHelper helper = new DatabaseHelper(app);
+                SQLiteDatabase db = helper.getWritableDatabase();
+                try {
+                    puestas = adjuntar(app, db);
+                } finally {
+                    helper.close();
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "no se pudieron adjuntar las fotos de demo", e);
+                return;
+            }
+            if (puestas > 0 && alTerminar != null && contexto instanceof android.app.Activity) {
+                android.app.Activity actividad = (android.app.Activity) contexto;
+                actividad.runOnUiThread(() -> {
+                    if (!actividad.isFinishing() && !actividad.isDestroyed()) {
+                        alTerminar.run();
+                    }
+                });
+            }
+        }, "fotos-demo").start();
+    }
+
     /** Copia las fotos de demostración que falten. Se llama al abrir la app. */
     public static void adjuntar(Context contexto) {
         Context app = contexto.getApplicationContext();
@@ -52,8 +84,8 @@ public final class FotosDemo {
         }
     }
 
-    /** Variante que trabaja sobre una base ya abierta (la usa el sembrador). */
-    public static void adjuntar(Context app, SQLiteDatabase db) {
+    /** Variante que trabaja sobre una base ya abierta; devuelve cuántas puso. */
+    public static int adjuntar(Context app, SQLiteDatabase db) {
         int puestas = 0;
         try (Cursor c = db.rawQuery("SELECT " + DatabaseHelper.COLUMN_PROD_ID + ", "
                 + DatabaseHelper.COLUMN_PROD_SKU + " FROM " + DatabaseHelper.TABLE_PRODUCTO
@@ -79,6 +111,7 @@ public final class FotosDemo {
         if (puestas > 0) {
             Log.i(TAG, "fotos de demostracion adjuntadas: " + puestas);
         }
+        return puestas;
     }
 
     /**

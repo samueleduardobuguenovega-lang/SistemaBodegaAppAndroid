@@ -29,6 +29,7 @@ import com.android.sistemabodegaappandroid.ui.UbicacionEmpresaActivity;
 import com.android.sistemabodegaappandroid.ui.admin.UserRoleAdminActivity;
 import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
+import com.android.sistemabodegaappandroid.util.FotosDemo;
 import com.android.sistemabodegaappandroid.util.Permisos;
 
 import java.text.SimpleDateFormat;
@@ -115,6 +116,10 @@ public class MainActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        // Fotos de los productos de demostracion: se adjuntan al entrar a la app,
+        // no en el login, porque con la sesion guardada el login no vuelve a correr.
+        FotosDemo.adjuntarEnSegundoPlano(this, null);
 
         // Un solo lugar que aplica las areas seguras del sistema.
         EdgeToEdgeInsets.apply(this, findViewById(R.id.main));

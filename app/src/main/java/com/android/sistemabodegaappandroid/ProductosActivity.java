@@ -24,6 +24,7 @@ import com.android.sistemabodegaappandroid.session.SessionManager;
 import com.android.sistemabodegaappandroid.ui.MovimientoStockDialog;
 import com.android.sistemabodegaappandroid.ui.adapter.ProductoAdapter;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
+import com.android.sistemabodegaappandroid.util.FotosDemo;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
@@ -109,6 +110,11 @@ public class ProductosActivity extends AppCompatActivity {
         adapter = new ProductoAdapter(this::mostrarOpcionesDelProducto);
         rvProductos.setLayoutManager(new LinearLayoutManager(this));
         rvProductos.setAdapter(adapter);
+
+        // Fotos de los productos de demostracion: si faltan, se adjuntan aca y la
+        // lista se vuelve a pintar, porque esta pantalla puede abrirse sin pasar
+        // por el login (sesion guardada) y sin volver al inicio.
+        FotosDemo.adjuntarEnSegundoPlano(this, this::refrescarListaVisible);
         // Entrada escalonada: cada tarjeta sube y aparece con ~70 ms de
         // desfase respecto de la anterior. Se reprograda cada vez que cambia
         // el dataset visible para que la animación no solo luzca al abrir.
