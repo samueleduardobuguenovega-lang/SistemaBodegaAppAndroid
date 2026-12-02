@@ -118,12 +118,20 @@ public class ProductoFormActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<Uri> camaraLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), exito -> {
-                if (exito && archivoFotoPendiente != null) {
+                // La camara puede responder que si y no escribir nada (sin espacio,
+                // proveedor caido). En ese caso no se anota la ruta: una fila con
+                // foto apuntando a un archivo vacio se ve igual que sin foto.
+                boolean hayArchivo = archivoFotoPendiente != null
+                        && archivoFotoPendiente.length() > 0;
+                if (exito && hayArchivo) {
                     fotoRuta = archivoFotoPendiente.getAbsolutePath();
                     Toast.makeText(this, R.string.msg_foto_guardada, Toast.LENGTH_SHORT).show();
                 } else if (archivoFotoPendiente != null) {
-                    // Captura cancelada: el archivo quedó vacío, no se guarda.
                     archivoFotoPendiente.delete();
+                    if (exito) {
+                        Toast.makeText(this, R.string.msg_camara_no_disponible,
+                                Toast.LENGTH_LONG).show();
+                    }
                 }
                 archivoFotoPendiente = null;
                 mostrarFoto();
@@ -547,7 +555,7 @@ public class ProductoFormActivity extends AppCompatActivity {
         }
     }
 
-    /** Pinta la miniatura elegida, o el icono de caja cuando no hay foto. */
+    /** Pinta la miniatura elegida, o el icono de camara cuando no hay foto. */
     private void mostrarFoto() {
         if (ivFotoFormulario == null) {
             return;
@@ -562,7 +570,13 @@ public class ProductoFormActivity extends AppCompatActivity {
             int relleno = Math.round(18 * getResources().getDisplayMetrics().density);
             ivFotoFormulario.setPadding(relleno, relleno, relleno, relleno);
             ivFotoFormulario.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            ivFotoFormulario.setImageResource(R.drawable.ic_empty_box);
+            ivFotoFormulario.setImageResource(R.drawable.ic_camera);
+        }
+        // El estado se dice con palabras ademas del boton: un icono de caja vacio
+        // no aclara si la foto falta o si esta y no se alcanza a ver.
+        TextView ayuda = findViewById(R.id.tvAyudaFoto);
+        if (ayuda != null) {
+            ayuda.setText(hay ? R.string.foto_producto_lista : R.string.foto_producto_sin_foto);
         }
         if (btnQuitarFoto != null) {
             btnQuitarFoto.setVisibility(hay ? View.VISIBLE : View.GONE);

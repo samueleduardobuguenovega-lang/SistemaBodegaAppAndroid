@@ -152,6 +152,8 @@
     <!-- Foto del producto (v10) -->
     <string name="foto_producto_titulo">Foto del producto</string>
     <string name="foto_producto_ayuda">Con una foto lo reconoces de un vistazo en el catálogo.</string>
+    <string name="foto_producto_sin_foto">Sin foto todavía: tómala y el producto se reconoce de un vistazo.</string>
+    <string name="foto_producto_lista">Foto lista: se verá en el catálogo cuando guardes.</string>
     <string name="btn_tomar_foto">Tomar foto</string>
     <string name="btn_cambiar_foto">Cambiar foto</string>
     <string name="btn_quitar_foto">Quitar</string>

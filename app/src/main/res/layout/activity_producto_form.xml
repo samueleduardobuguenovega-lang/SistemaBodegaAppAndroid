@@ -69,8 +69,8 @@
                             android:contentDescription="@string/foto_producto"
                             android:padding="18dp"
                             android:scaleType="centerInside"
-                            android:src="@drawable/ic_empty_box"
-                            app:tint="@color/text_secondary"/>
+                            android:src="@drawable/ic_camera"
+                            app:tint="@color/primary"/>
                     </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
@@ -89,6 +89,7 @@
                             android:textStyle="bold"/>
 
                         <TextView
+                            android:id="@+id/tvAyudaFoto"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
