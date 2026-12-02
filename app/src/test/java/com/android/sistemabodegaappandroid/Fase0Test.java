@@ -125,16 +125,18 @@ public class Fase0Test {
      * v8 siguen existiendo y no se pueden perder al subir la versión.
      */
     @Test
-    public void dbVersionNueve() throws IOException {
+    public void dbVersionDiez() throws IOException {
         String helper = leer("DatabaseHelper.java");
-        assertTrue("La base debe estar en la versión 9",
-                helper.matches("(?s).*DATABASE_VERSION\\s*=\\s*9\\s*;.*"));
+        assertTrue("La base debe estar en la versión 10",
+                helper.matches("(?s).*DATABASE_VERSION\\s*=\\s*10\\s*;.*"));
         assertTrue("La migración debe cubrir el paso a la versión 7",
                 helper.contains("oldVersion < 7"));
         assertTrue("La migración debe cubrir el paso a la versión 8",
                 helper.contains("oldVersion < 8"));
         assertTrue("La migración debe cubrir el paso a la versión 9",
                 helper.contains("oldVersion < 9"));
+        assertTrue("La migración debe cubrir el paso a la versión 10",
+                helper.contains("oldVersion < 10"));
     }
 
     // --- helpers ---

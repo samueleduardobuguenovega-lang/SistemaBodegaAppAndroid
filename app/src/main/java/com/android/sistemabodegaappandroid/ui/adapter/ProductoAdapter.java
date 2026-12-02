@@ -5,6 +5,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.sistemabodegaappandroid.R;
 import com.android.sistemabodegaappandroid.util.FormatoMoneda;
+import com.android.sistemabodegaappandroid.util.FotosProducto;
 import com.android.sistemabodegaappandroid.model.Producto;
 
 import java.util.Collections;
@@ -58,7 +60,8 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
                     && igual(a.getSkuCodigo(), b.getSkuCodigo())
                     && igual(a.getNombreCategoria(), b.getNombreCategoria())
                     && igual(a.getRazonSocialProveedor(), b.getRazonSocialProveedor())
-                    && igual(a.getUnidadMedida(), b.getUnidadMedida());
+                    && igual(a.getUnidadMedida(), b.getUnidadMedida())
+                    && igual(a.getFotoRuta(), b.getFotoRuta());
         }
 
         private boolean igual(Object uno, Object otro) {
@@ -108,6 +111,7 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
 
         // Peso chileno sin centavos: "$1.490", nunca "$1,490.00", que en Chile
         // se lee como un monto mil veces mayor.
+        mostrarFoto(holder, producto);
         String precio = FormatoMoneda.pesos(producto.getPrecioVenta());
         holder.tvPrecioProducto.setText(holder.itemView.getContext().getString(
                 R.string.label_precio_venta, precio));
@@ -168,6 +172,26 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
         });
     }
 
+    /**
+     * Pinta la miniatura de la foto, o el icono de caja cuando el producto no
+     * tiene. El padding se ajusta en cada bind porque el holder se recicla y la
+     * fila anterior pudo tener foto.
+     */
+    private void mostrarFoto(ProductoViewHolder holder, Producto producto) {
+        android.graphics.Bitmap foto = FotosProducto.miniatura(producto.getFotoRuta());
+        if (foto != null) {
+            holder.ivFotoProducto.setPadding(0, 0, 0, 0);
+            holder.ivFotoProducto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            holder.ivFotoProducto.setImageBitmap(foto);
+        } else {
+            int relleno = Math.round(14 * holder.itemView.getResources()
+                    .getDisplayMetrics().density);
+            holder.ivFotoProducto.setPadding(relleno, relleno, relleno, relleno);
+            holder.ivFotoProducto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            holder.ivFotoProducto.setImageResource(R.drawable.ic_empty_box);
+        }
+    }
+
     /** "12 unidad" con la unidad registrada; si no la hay, el formato clásico. */
     private String textoStock(Producto producto, ProductoViewHolder holder) {
         if (producto.getUnidadMedida() != null && !producto.getUnidadMedida().trim().isEmpty()) {
@@ -188,6 +212,7 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
     }
 
     static class ProductoViewHolder extends RecyclerView.ViewHolder {
+        ImageView ivFotoProducto;
         TextView tvNombreProducto;
         TextView tvSkuProducto;
         TextView tvCategoriaProducto;
@@ -198,6 +223,7 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
 
         public ProductoViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivFotoProducto = itemView.findViewById(R.id.ivFotoProducto);
             tvNombreProducto = itemView.findViewById(R.id.tvNombreProducto);
             tvSkuProducto = itemView.findViewById(R.id.tvSkuProducto);
             tvCategoriaProducto = itemView.findViewById(R.id.tvCategoriaProducto);

@@ -83,6 +83,7 @@ public class ProductoDao {
                     + ", pr." + DatabaseHelper.COLUMN_PROV_RAZON_SOCIAL
                     + ", p." + DatabaseHelper.COLUMN_PROD_CODIGO_BARRAS
                     + ", p." + DatabaseHelper.COLUMN_PROD_UNIDAD_MEDIDA
+                    + ", p." + DatabaseHelper.COLUMN_PROD_FOTO
                     + " FROM " + DatabaseHelper.TABLE_PRODUCTO + " p"
                     + " LEFT JOIN " + DatabaseHelper.TABLE_CATEGORIA + " c"
                     + " ON p." + DatabaseHelper.COLUMN_PROD_ID_CATEGORIA
@@ -107,7 +108,8 @@ public class ProductoDao {
             DatabaseHelper.COLUMN_CAT_NOMBRE,
             DatabaseHelper.COLUMN_PROV_RAZON_SOCIAL,
             DatabaseHelper.COLUMN_PROD_CODIGO_BARRAS,
-            DatabaseHelper.COLUMN_PROD_UNIDAD_MEDIDA
+            DatabaseHelper.COLUMN_PROD_UNIDAD_MEDIDA,
+            DatabaseHelper.COLUMN_PROD_FOTO
     };
 
     /** Listado de productos habilitados, ordenado alfabéticamente y acotado. */
@@ -321,6 +323,12 @@ public class ProductoDao {
         if (p.getUnidadMedida() != null && !p.getUnidadMedida().trim().isEmpty()) {
             cv.put(DatabaseHelper.COLUMN_PROD_UNIDAD_MEDIDA, p.getUnidadMedida().trim());
         }
+        // La foto es opcional: sin ruta se guarda NULL, nunca cadena vacia.
+        if (p.tieneFoto()) {
+            cv.put(DatabaseHelper.COLUMN_PROD_FOTO, p.getFotoRuta().trim());
+        } else {
+            cv.putNull(DatabaseHelper.COLUMN_PROD_FOTO);
+        }
         cv.put(DatabaseHelper.COLUMN_PROD_STOCK_ACTUAL, p.getStockActual());
         cv.put(DatabaseHelper.COLUMN_PROD_STOCK_MINIMO, p.getStockMinimo());
         cv.put(DatabaseHelper.COLUMN_PROD_ID_CATEGORIA, p.getIdCategoria());
@@ -404,6 +412,11 @@ public class ProductoDao {
         }
         if (p.getUnidadMedida() != null && !p.getUnidadMedida().trim().isEmpty()) {
             cv.put(DatabaseHelper.COLUMN_PROD_UNIDAD_MEDIDA, p.getUnidadMedida().trim());
+        }
+        if (p.tieneFoto()) {
+            cv.put(DatabaseHelper.COLUMN_PROD_FOTO, p.getFotoRuta().trim());
+        } else {
+            cv.putNull(DatabaseHelper.COLUMN_PROD_FOTO);
         }
         cv.put(DatabaseHelper.COLUMN_PROD_STOCK_MINIMO, p.getStockMinimo());
         cv.put(DatabaseHelper.COLUMN_PROD_ID_CATEGORIA, p.getIdCategoria());
@@ -775,6 +788,7 @@ public class ProductoDao {
                 p.setRazonSocialProveedor(cursor.getString(12));
                 p.setCodigoBarras(cursor.getString(13));
                 p.setUnidadMedida(cursor.getString(14));
+                p.setFotoRuta(cursor.getString(15));
                 list.add(p);
             } while (cursor.moveToNext());
         }

@@ -1,12 +1,15 @@
 package com.android.sistemabodegaappandroid;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -30,6 +33,7 @@ import com.android.sistemabodegaappandroid.ui.BarcodeScannerActivity;
 import com.android.sistemabodegaappandroid.ui.MovimientoStockDialog;
 import com.android.sistemabodegaappandroid.util.AccesoModulo;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
+import com.android.sistemabodegaappandroid.util.FotosProducto;
 import com.android.sistemabodegaappandroid.util.Permisos;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -37,6 +41,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -100,6 +105,41 @@ public class ProductoFormActivity extends AppCompatActivity {
                 etCodigoBarras.setText(codigo.trim());
                 etCodigoBarras.setSelection(etCodigoBarras.getText().length());
             });
+    // --- Foto del producto (v10) ---
+    private ImageView ivFotoFormulario;
+    private MaterialButton btnTomarFoto;
+    private MaterialButton btnQuitarFoto;
+    /** Ruta de la foto elegida en esta sesión; null cuando no hay o se quitó. */
+    private String fotoRuta;
+    /** Ruta que traía el producto al abrirlo: si cambia, el archivo viejo se borra. */
+    private String fotoRutaOriginal;
+    /** Archivo donde la cámara escribe la captura en curso. */
+    private File archivoFotoPendiente;
+
+    private final ActivityResultLauncher<Uri> camaraLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), exito -> {
+                if (exito && archivoFotoPendiente != null) {
+                    fotoRuta = archivoFotoPendiente.getAbsolutePath();
+                    Toast.makeText(this, R.string.msg_foto_guardada, Toast.LENGTH_SHORT).show();
+                } else if (archivoFotoPendiente != null) {
+                    // Captura cancelada: el archivo quedó vacío, no se guarda.
+                    archivoFotoPendiente.delete();
+                }
+                archivoFotoPendiente = null;
+                mostrarFoto();
+            });
+
+    private final ActivityResultLauncher<String> permisoCamaraLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+                    concedido -> {
+                        if (concedido) {
+                            tomarFoto();
+                        } else {
+                            Toast.makeText(this, R.string.msg_permiso_camara_foto,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+
     private Spinner spinnerUnidadMedida;
     private List<String> unidadesMedida;
     private android.view.View tilStockInicial;
@@ -196,6 +236,7 @@ public class ProductoFormActivity extends AppCompatActivity {
         }
 
         btnGuardar.setOnClickListener(v -> guardar());
+        configurarFoto();
         btnMovimiento.setOnClickListener(v -> mostrarDialogoMovimiento());
 
         animarEntradaFormulario();
@@ -381,6 +422,11 @@ public class ProductoFormActivity extends AppCompatActivity {
         spinnerCategoria.setSelection(indiceCategoria(producto.getIdCategoria()));
         spinnerProveedor.setSelection(indiceProveedor(producto.getIdProveedor()));
 
+        // La foto se lee de la fila y se pinta en la tarjeta del formulario.
+        fotoRuta = producto.getFotoRuta();
+        fotoRutaOriginal = fotoRuta;
+        mostrarFoto();
+
         layoutMovimientos.setVisibility(View.VISIBLE);
         mostrarStockYHistorial();
     }
@@ -449,6 +495,81 @@ public class ProductoFormActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    /**
+     * Conecta la tarjeta de foto del formulario.
+     *
+     * La foto se toma con la cámara del sistema (`TakePicture`), que devuelve el
+     * resultado por el launcher: la app no abre la cámara a mano ni pide la
+     * imagen en memoria, solo le entrega un archivo donde escribir.
+     */
+    private void configurarFoto() {
+        ivFotoFormulario = findViewById(R.id.ivFotoFormulario);
+        btnTomarFoto = findViewById(R.id.btnTomarFoto);
+        btnQuitarFoto = findViewById(R.id.btnQuitarFoto);
+
+        if (btnTomarFoto != null) {
+            btnTomarFoto.setOnClickListener(v -> pedirCamaraYTomarFoto());
+        }
+        if (btnQuitarFoto != null) {
+            btnQuitarFoto.setOnClickListener(v -> {
+                // Se borra el archivo recién capturado si todavía no se guardó,
+                // o el viejo si el usuario se arrepiente de la foto actual.
+                FotosProducto.borrar(fotoRuta);
+                fotoRuta = null;
+                mostrarFoto();
+            });
+        }
+        mostrarFoto();
+    }
+
+    private void pedirCamaraYTomarFoto() {
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            tomarFoto();
+        } else {
+            permisoCamaraLauncher.launch(android.Manifest.permission.CAMERA);
+        }
+    }
+
+    /** Abre la cámara escribiendo en un archivo nuevo dentro de la app. */
+    private void tomarFoto() {
+        archivoFotoPendiente = FotosProducto.archivoNuevo(this);
+        try {
+            camaraLauncher.launch(FotosProducto.uriParaCamara(this, archivoFotoPendiente));
+        } catch (RuntimeException e) {
+            // Sin app de cámara o sin FileProvider no hay captura: el archivo
+            // vacío no se deja tirado en el almacenamiento.
+            archivoFotoPendiente.delete();
+            archivoFotoPendiente = null;
+            Toast.makeText(this, R.string.msg_camara_no_disponible, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Pinta la miniatura elegida, o el icono de caja cuando no hay foto. */
+    private void mostrarFoto() {
+        if (ivFotoFormulario == null) {
+            return;
+        }
+        android.graphics.Bitmap foto = FotosProducto.miniatura(fotoRuta, 480);
+        boolean hay = foto != null;
+        if (hay) {
+            ivFotoFormulario.setPadding(0, 0, 0, 0);
+            ivFotoFormulario.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            ivFotoFormulario.setImageBitmap(foto);
+        } else {
+            int relleno = Math.round(18 * getResources().getDisplayMetrics().density);
+            ivFotoFormulario.setPadding(relleno, relleno, relleno, relleno);
+            ivFotoFormulario.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            ivFotoFormulario.setImageResource(R.drawable.ic_empty_box);
+        }
+        if (btnQuitarFoto != null) {
+            btnQuitarFoto.setVisibility(hay ? View.VISIBLE : View.GONE);
+        }
+        if (btnTomarFoto != null) {
+            btnTomarFoto.setText(hay ? R.string.btn_cambiar_foto : R.string.btn_tomar_foto);
+        }
     }
 
     /** Valida, construye el modelo y persiste según sea alta o edición. */
@@ -556,7 +677,7 @@ public class ProductoFormActivity extends AppCompatActivity {
         nuevo.setIdProveedor(idProveedor);
         nuevo.setCodigoBarras(codigoBarras.isEmpty() ? null : codigoBarras);
         nuevo.setUnidadMedida(unidadMedida);
-
+        nuevo.setFotoRuta(fotoRuta);
         // El stock inicial se asienta como movimiento de entrada auditada (stockInicial, TipoMovimiento.ENTRADA)
         // pero dentro de la MISMA transacción que el INSERT del producto (CU-04):
         // o quedan los dos, o no queda ninguno de los dos.
@@ -609,8 +730,14 @@ public class ProductoFormActivity extends AppCompatActivity {
         producto.setIdProveedor(idProveedor);
         producto.setCodigoBarras(codigoBarras.isEmpty() ? null : codigoBarras);
         producto.setUnidadMedida(unidadMedida);
+        producto.setFotoRuta(fotoRuta);
 
         if (productoDao.updateProducto(producto)) {
+            // La foto anterior se borra recién cuando el cambio quedó guardado:
+            // si el UPDATE falla, el archivo viejo sigue siendo el de la ficha.
+            if (fotoRutaOriginal != null && !fotoRutaOriginal.equals(fotoRuta)) {
+                FotosProducto.borrar(fotoRutaOriginal);
+            }
             Toast.makeText(this, R.string.msg_producto_guardado, Toast.LENGTH_SHORT).show();
             finish();
         } else {

@@ -22,7 +22,7 @@ Proyecto académico de Programación Android (**IEI-093**).
 | --- | --- |
 | Acceso | Inicio de sesión con usuario y contraseña; la sesión queda cifrada en el dispositivo y sobrevive a cerrar la app |
 | Usuarios y roles | Alta, edición y baja de usuarios; roles con permisos por módulo (usuarios, productos, categorías, proveedores, movimientos, informes) |
-| Catálogo | Productos con SKU único, código de barras, categoría, proveedor, precio y stock; búsqueda por nombre o SKU; semáforo de stock bajo |
+| Catálogo | Productos con SKU único, código de barras, categoría, proveedor, precio y stock; foto opcional del producto (miniatura en la lista, tomada con la cámara desde el formulario) para reconocerlo de un vistazo; búsqueda por nombre o SKU; semáforo de stock bajo |
 | Movimientos | Entrada y salida de stock con cantidad, documento y motivo; la salida se rechaza si supera el stock disponible |
 | Escáner | Lectura de código de barras con la cámara y registro directo del movimiento sin salir de la cámara: una sola acción de registro, el tipo (entrada o salida) se elige en el diálogo |
 | Informes | Informe de stock con filtros por categoría y estado, historial general de movimientos, exportación del informe a PDF (Descargas o, si el sistema no deja, el almacenamiento de la app) y centro de control con gráficos por periodo (hoy, semana, mes, semestre, año): lo que más se vende, lo que no se vende y ventas por categoría |

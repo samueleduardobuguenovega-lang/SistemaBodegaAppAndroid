@@ -37,7 +37,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
      * v7 sumó índices y fechas ordenables; v8 suma el documento y el motivo de
      * cada movimiento (CU-04 / CU-05).
      */
-    private static final int DATABASE_VERSION = 9;
+    private static final int DATABASE_VERSION = 10;
 
     /** Etiqueta de los registros de log del helper (fallos de migración, etc.). */
     private static final String TAG = "DatabaseHelper";
@@ -102,6 +102,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COLUMN_PROD_CODIGO_BARRAS = "codigo_barras";
     // RF-03: la unidad de medida acompaña al alta del producto.
     public static final String COLUMN_PROD_UNIDAD_MEDIDA = "unidad_medida";
+    // v10: foto del producto, para reconocerlo en el catalogo sin leer el SKU.
+    public static final String COLUMN_PROD_FOTO = "foto_ruta";
 
     // Tabla MOVIMIENTO (CU-12)
     public static final String TABLE_MOVIMIENTO = "MOVIMIENTO";
@@ -143,6 +145,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + COLUMN_PROD_SKU + " TEXT NOT NULL UNIQUE, "
                     + COLUMN_PROD_CODIGO_BARRAS + " TEXT UNIQUE, "
                     + COLUMN_PROD_UNIDAD_MEDIDA + " TEXT, "
+                    + COLUMN_PROD_FOTO + " TEXT, "
                     + COLUMN_PROD_NOMBRE + " TEXT NOT NULL, "
                     + COLUMN_PROD_DESCRIPCION + " TEXT, "
                     + COLUMN_PROD_PRECIO_COSTO + " REAL NOT NULL DEFAULT 0, "
@@ -352,6 +355,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             // Se agrega a los roles que operan inventario (los que ya tienen
             // MOVIMIENTOS), que es el mismo criterio de los roles nuevos.
             agregarPermisoInformesARolesDeInventario(db);
+        }
+        if (oldVersion < 10) {
+            // v10: foto del producto, para reconocerlo en el catalogo con la
+            // vista y no solo por el nombre. La columna es nullable a proposito:
+            // un producto sin foto sigue siendo un producto valido, y las filas
+            // que ya existian no necesitan relleno.
+            agregarColumnaSiFalta(db, TABLE_PRODUCTO, COLUMN_PROD_FOTO,
+                    "ALTER TABLE " + TABLE_PRODUCTO
+                            + " ADD COLUMN " + COLUMN_PROD_FOTO + " TEXT",
+                    "v10: PRODUCTO." + COLUMN_PROD_FOTO);
         }
     }
 

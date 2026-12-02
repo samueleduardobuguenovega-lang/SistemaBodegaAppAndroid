@@ -36,14 +36,16 @@ public class CasosDeUsoFaltantesTest {
      * incremental sobre los datos existentes.
      */
     @Test
-    public void databaseVersionNueve() throws IOException {
+    public void databaseVersionDiez() throws IOException {
         String fuente = leer("DatabaseHelper.java");
-        assertTrue("DATABASE_VERSION debe valer 9",
-                fuente.matches("(?s).*DATABASE_VERSION\\s*=\\s*9\\s*;.*"));
+        assertTrue("DATABASE_VERSION debe valer 10",
+                fuente.matches("(?s).*DATABASE_VERSION\\s*=\\s*10\\s*;.*"));
         assertTrue("La migración debe cubrir el paso a la versión 8",
                 fuente.contains("oldVersion < 8"));
         assertTrue("La migración debe cubrir el paso a la versión 9",
                 fuente.contains("oldVersion < 9"));
+        assertTrue("La migración debe cubrir el paso a la versión 10 (foto del producto)",
+                fuente.contains("oldVersion < 10"));
     }
 
     /** La migración v4 debe usar ALTER TABLE incremental, nunca DROP TABLE. */

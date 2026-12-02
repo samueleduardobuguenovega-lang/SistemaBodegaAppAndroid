@@ -23,6 +23,7 @@ public class Producto {
     private int idProveedor;
     private String codigoBarras;
     private String unidadMedida;
+    private String fotoRuta;
     private int activo;
     private String nombreCategoria;
     private String razonSocialProveedor;
@@ -147,6 +148,25 @@ public class Producto {
 
     public void setUnidadMedida(String unidadMedida) {
         this.unidadMedida = unidadMedida;
+    }
+
+    /**
+     * Ruta del archivo de foto del producto, o {@code null} si no tiene.
+     *
+     * <p>Se guarda la ruta y no el bitmap: una fila de SQLite con una foto
+     * dentro pesa megabytes y el catalogo se consulta en cada busqueda.</p>
+     */
+    public String getFotoRuta() {
+        return fotoRuta;
+    }
+
+    public void setFotoRuta(String fotoRuta) {
+        this.fotoRuta = fotoRuta;
+    }
+
+    /** true cuando el producto tiene una foto guardada. */
+    public boolean tieneFoto() {
+        return fotoRuta != null && !fotoRuta.trim().isEmpty();
     }
 
     public int getActivo() {

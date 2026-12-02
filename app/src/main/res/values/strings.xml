@@ -148,6 +148,18 @@
     <string name="periodo_mes">Mes</string>
     <string name="periodo_semestre">Semestre</string>
     <string name="periodo_anio">Año</string>
+
+    <!-- Foto del producto (v10) -->
+    <string name="foto_producto_titulo">Foto del producto</string>
+    <string name="foto_producto_ayuda">Con una foto lo reconoces de un vistazo en el catálogo.</string>
+    <string name="btn_tomar_foto">Tomar foto</string>
+    <string name="btn_cambiar_foto">Cambiar foto</string>
+    <string name="btn_quitar_foto">Quitar</string>
+    <string name="foto_producto">Foto del producto</string>
+    <string name="foto_sin_imagen">Sin foto</string>
+    <string name="msg_permiso_camara_foto">Sin permiso de cámara no se puede tomar la foto. Puedes darlo desde Ajustes.</string>
+    <string name="msg_foto_guardada">Foto guardada</string>
+    <string name="msg_camara_no_disponible">No se encontró una cámara disponible en este equipo.</string>
     <string name="btn_guardar_producto">Guardar producto</string>
     <string name="sin_movimientos">Todavía no hay movimientos registrados</string>
     <string name="linea_movimiento">%1$s · %2$s · %3$d · %4$s</string>

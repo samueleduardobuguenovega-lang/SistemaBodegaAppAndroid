@@ -104,7 +104,7 @@ public class EsquemaProductoTest {
     @Test
     public void databaseVersionEsTresOMas() {
         assertTrue("DATABASE_VERSION debe ser 3 o superior",
-                fuente.matches("(?s).*DATABASE_VERSION\\s*=\\s*[3-9]\\d*.*"));
+                fuente.matches("(?s).*DATABASE_VERSION\\s*=\\s*(?:[3-9]|[1-9]\\d+)\\s*;.*"));
     }
 
     /** Sin esto, Android no valida las claves foraneas y las FK son decorativas. */
