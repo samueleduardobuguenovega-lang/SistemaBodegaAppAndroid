@@ -29,9 +29,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.sistemabodegaappandroid.ProductoFormActivity;
 import com.android.sistemabodegaappandroid.R;
 import com.android.sistemabodegaappandroid.db.DatabaseHelper;
+import com.android.sistemabodegaappandroid.db.PanelDao;
 import com.android.sistemabodegaappandroid.db.ProductoDao;
 import com.android.sistemabodegaappandroid.model.Categoria;
 import com.android.sistemabodegaappandroid.model.Movimiento;
+import com.android.sistemabodegaappandroid.model.PanelResumen;
+import com.android.sistemabodegaappandroid.model.PeriodoPanel;
 import com.android.sistemabodegaappandroid.model.Producto;
 import com.android.sistemabodegaappandroid.session.SessionManager;
 import com.android.sistemabodegaappandroid.ui.adapter.InformeStockAdapter;
@@ -39,9 +42,12 @@ import com.android.sistemabodegaappandroid.ui.adapter.MovimientoGeneralAdapter;
 import com.android.sistemabodegaappandroid.util.AccesoModulo;
 import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
+import com.android.sistemabodegaappandroid.util.FormatoMoneda;
 import com.android.sistemabodegaappandroid.util.Permisos;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.TextInputEditText;
@@ -94,7 +100,23 @@ public class InformesActivity extends AppCompatActivity {
     private int idCategoriaSeleccionada = 0;
     private String estadoSeleccionado = "TODOS";
     private String tipoHistorial = "TODOS";
-    private int tabActual = 0; // 0: Informe Stock, 1: Historial
+    private int tabActual = 0; // 0: Informe Stock, 1: Historial, 2: Gráficos
+
+    // --- Centro de control (pestaña Gráficos) ---
+    private PanelDao panelDao;
+    private PeriodoPanel periodoPanel = PeriodoPanel.MES;
+    private int idCategoriaPanel = 0;
+    private View containerFiltros;
+    private View containerPanel;
+    private ChipGroup chipsPeriodo;
+    private Spinner spinnerCategoriaPanel;
+    private GraficoBarras graficoMasVendidos;
+    private GraficoBarras graficoSinVentas;
+    private GraficoBarras graficoCategorias;
+    private TextView tvPanelVendido;
+    private TextView tvPanelUnidades;
+    private TextView tvPanelStockBajo;
+    private TextView tvPanelInventario;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -128,6 +150,20 @@ public class InformesActivity extends AppCompatActivity {
         filaFiltroHistorial = findViewById(R.id.filaFiltroHistorial);
         spinnerTipoHistorial = findViewById(R.id.spinnerTipoHistorial);
         containerResumenInformes = findViewById(R.id.containerResumenInformes);
+        containerFiltros = findViewById(R.id.containerFiltros);
+
+        // Centro de control
+        panelDao = new PanelDao(dbHelper);
+        containerPanel = findViewById(R.id.containerPanel);
+        chipsPeriodo = findViewById(R.id.chipsPeriodo);
+        spinnerCategoriaPanel = findViewById(R.id.spinnerCategoriaPanel);
+        graficoMasVendidos = findViewById(R.id.graficoMasVendidos);
+        graficoSinVentas = findViewById(R.id.graficoSinVentas);
+        graficoCategorias = findViewById(R.id.graficoCategorias);
+        tvPanelVendido = findViewById(R.id.tvPanelVendido);
+        tvPanelUnidades = findViewById(R.id.tvPanelUnidades);
+        tvPanelStockBajo = findViewById(R.id.tvPanelStockBajo);
+        tvPanelInventario = findViewById(R.id.tvPanelInventario);
 
         informeAdapter = new InformeStockAdapter(producto -> {
             Intent intent = new Intent(InformesActivity.this, ProductoFormActivity.class);
@@ -141,6 +177,7 @@ public class InformesActivity extends AppCompatActivity {
 
         configurarSpinners();
         configurarBuscadorYTabs();
+        configurarPanel();
 
         int tabInicial = getIntent() != null ? getIntent().getIntExtra(EXTRA_TAB, 0) : 0;
         if (tabInicial > 0 && tabLayout != null) {
@@ -254,6 +291,7 @@ public class InformesActivity extends AppCompatActivity {
             public void onTabSelected(TabLayout.Tab tab) {
                 tabActual = tab.getPosition();
                 boolean esInformeStock = tabActual == 0;
+                boolean esPanel = tabActual == 2;
                 if (esInformeStock) {
                     rvInformes.setAdapter(informeAdapter);
                 } else {
@@ -265,7 +303,13 @@ public class InformesActivity extends AppCompatActivity {
                 // historial porque ese texto viajaba como tipo de movimiento.
                 filaFiltrosStock.setVisibility(esInformeStock ? View.VISIBLE : View.GONE);
                 filaFiltroHistorial.setVisibility(esInformeStock ? View.GONE : View.VISIBLE);
+                // La tarjeta de totales es del inventario: en gráficos y en el
+                // historial se va, para no mezclar dos lecturas distintas.
                 containerResumenInformes.setVisibility(esInformeStock ? View.VISIBLE : View.GONE);
+                containerFiltros.setVisibility(esPanel ? View.GONE : View.VISIBLE);
+                rvInformes.setVisibility(esPanel ? View.GONE : View.VISIBLE);
+                tvVacioInformes.setVisibility(View.GONE);
+                containerPanel.setVisibility(esPanel ? View.VISIBLE : View.GONE);
                 actualizarVistaActual(0);
             }
 
@@ -284,9 +328,93 @@ public class InformesActivity extends AppCompatActivity {
     private void actualizarVistaActual(long debounceMs) {
         if (tabActual == 0) {
             cargarInformeStock(debounceMs);
+        } else if (tabActual == 2) {
+            cargarPanel();
         } else {
             cargarHistorialMovimientos(debounceMs);
         }
+    }
+
+    /**
+     * Conecta los chips de periodo y el filtro de categoría del centro de control.
+     *
+     * <p>Cada chip lleva su {@link PeriodoPanel} en el tag: así el listener no
+     * depende del orden de los ids y agregar un periodo se hace en el enum.</p>
+     */
+    private void configurarPanel() {
+        int[] chips = {R.id.chipHoy, R.id.chipSemana, R.id.chipMes, R.id.chipSemestre, R.id.chipAnio};
+        PeriodoPanel[] periodos = PeriodoPanel.values();
+        for (int i = 0; i < chips.length && i < periodos.length; i++) {
+            Chip chip = findViewById(chips[i]);
+            if (chip != null) {
+                chip.setTag(periodos[i]);
+            }
+        }
+        Chip chipMes = findViewById(R.id.chipMes);
+        if (chipMes != null) {
+            chipMes.setChecked(true);
+        }
+
+        if (chipsPeriodo != null) {
+            chipsPeriodo.setOnCheckedStateChangeListener((grupo, marcados) -> {
+                if (marcados.isEmpty()) {
+                    return;
+                }
+                View elegido = grupo.findViewById(marcados.get(0));
+                if (elegido != null && elegido.getTag() instanceof PeriodoPanel) {
+                    periodoPanel = (PeriodoPanel) elegido.getTag();
+                }
+                cargarPanel();
+            });
+        }
+
+        if (spinnerCategoriaPanel != null) {
+            List<String> nombres = new ArrayList<>();
+            for (Categoria categoria : listaCategorias) {
+                nombres.add(categoria.getNombreCategoria());
+            }
+            ArrayAdapter<String> adaptador = new ArrayAdapter<>(this,
+                    android.R.layout.simple_spinner_item, nombres);
+            adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spinnerCategoriaPanel.setAdapter(adaptador);
+            spinnerCategoriaPanel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    idCategoriaPanel = listaCategorias.get(position).getIdCategoria();
+                    cargarPanel();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {}
+            });
+        }
+    }
+
+    /** Pide el resumen del periodo fuera del hilo de UI y pinta cuando llega. */
+    private void cargarPanel() {
+        if (tabActual != 2 || consultas == null || panelDao == null) {
+            return;
+        }
+        final PeriodoPanel periodo = periodoPanel;
+        final int categoria = idCategoriaPanel;
+        final long ahora = System.currentTimeMillis();
+        consultas.pedir(0, () -> panelDao.cargar(periodo, categoria, ahora), resumen -> {
+            if (isFinishing() || isDestroyed() || resumen == null) {
+                return;
+            }
+            mostrarPanel(resumen);
+        });
+    }
+
+    private void mostrarPanel(PanelResumen resumen) {
+        tvPanelVendido.setText(FormatoMoneda.pesos(resumen.getMontoVendido()));
+        tvPanelUnidades.setText(String.valueOf(resumen.getUnidadesVendidas()));
+        tvPanelStockBajo.setText(getString(R.string.panel_contador_productos,
+                resumen.getProductosStockBajo(), resumen.getProductosActivos()));
+        tvPanelInventario.setText(FormatoMoneda.pesos(resumen.getValorInventario()));
+        graficoMasVendidos.setBarras(resumen.getMasVendidos());
+        graficoSinVentas.setBarras(resumen.getSinVentas());
+        graficoCategorias.setBarras(resumen.getPorCategoria());
     }
 
     private void cargarInformeStock(long debounceMs) {

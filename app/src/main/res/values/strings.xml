@@ -131,6 +131,23 @@
     </string-array>
     <string name="section_movimientos">Movimientos de stock</string>
     <string name="btn_registrar_movimiento">Registrar movimiento</string>
+
+    <!-- Centro de control: terceras pestañas de informes -->
+    <string name="tab_panel_graficos">Gráficos</string>
+    <string name="panel_grafico_vacio">Sin movimientos en este período</string>
+    <string name="panel_titulo_mas_vendidos">Lo que más se vende</string>
+    <string name="panel_titulo_sin_ventas">Lo que no se vende</string>
+    <string name="panel_titulo_categorias">Ventas por categoría</string>
+    <string name="panel_kpi_vendido">Vendido en el período</string>
+    <string name="panel_kpi_unidades">Unidades vendidas</string>
+    <string name="panel_kpi_stock_bajo">Productos bajo el mínimo</string>
+    <string name="panel_kpi_inventario">Valor del inventario</string>
+    <string name="panel_contador_productos">%1$d de %2$d</string>
+    <string name="periodo_hoy">Hoy</string>
+    <string name="periodo_semana">Semana</string>
+    <string name="periodo_mes">Mes</string>
+    <string name="periodo_semestre">Semestre</string>
+    <string name="periodo_anio">Año</string>
     <string name="btn_guardar_producto">Guardar producto</string>
     <string name="sin_movimientos">Todavía no hay movimientos registrados</string>
     <string name="linea_movimiento">%1$s · %2$s · %3$d · %4$s</string>
