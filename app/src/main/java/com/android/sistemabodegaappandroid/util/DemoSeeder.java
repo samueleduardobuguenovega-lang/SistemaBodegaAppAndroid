@@ -39,6 +39,14 @@ public final class DemoSeeder {
             } catch (Exception e) {
                 Log.w(TAG, "no se pudieron sembrar los datos de demo", e);
             }
+            try {
+                // Despues de sembrar: los productos de demo ya existen y les toca
+                // su foto. Es idempotente, asi que tambien cubre una base que ya
+                // estaba sembrada antes de que existieran las fotos.
+                FotosDemo.adjuntar(app);
+            } catch (Exception e) {
+                Log.w(TAG, "no se pudieron adjuntar las fotos de demo", e);
+            }
         }, "demo-seeder").start();
     }
 
