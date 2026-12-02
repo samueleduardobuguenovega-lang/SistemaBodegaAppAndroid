@@ -492,7 +492,7 @@ public class InformesActivity extends AppCompatActivity {
             // Pie de página
             paint.setColor(Color.parseColor("#888888"));
             paint.setTextSize(8);
-            canvas.drawText("Página " + p + " de " + totalPaginas + " - Bodega Express Android App", margin, pageHeight - margin, paint);
+            canvas.drawText("Página " + p + " de " + totalPaginas + " - Bodega Mercadito P&P Android App", margin, pageHeight - margin, paint);
 
             pdfDocument.finishPage(page);
         }

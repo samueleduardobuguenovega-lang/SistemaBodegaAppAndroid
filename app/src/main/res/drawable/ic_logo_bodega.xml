@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Identificador de Bodega Express: bodega plana monocroma con puerta y flecha
+<!-- Identificador de Bodega Mercadito P&amp;P: bodega plana monocroma con puerta y flecha
      de carga. Se dibuja con un solo relleno (negro) para que la pantalla lo
      tiña con app:tint y el logo quede siempre dentro del sistema de color del
      proyecto: si cambia el color primario, el logo lo sigue sin editarse. -->

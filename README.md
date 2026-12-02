@@ -1,4 +1,4 @@
-# Bodega Express — Sistema de Gestión de Bodega
+# Bodega Mercadito P&P — Sistema de Gestión de Bodega
 
 Aplicación Android **nativa en Java** para que una bodega de barrio lleve el control de su
 inventario en el propio teléfono. El caso que la origina es el **Mercadito P&P**, un almacén real:

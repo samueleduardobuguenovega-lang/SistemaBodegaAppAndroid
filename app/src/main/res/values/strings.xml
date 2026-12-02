@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Sistema Bodega</string>
+    <string name="app_name">Bodega Mercadito P&amp;P</string>
     <string name="title_login">Iniciar Sesión</string>
     <string name="subtitle_login">Ingrese sus credenciales para acceder</string>
     <string name="hint_username">Nombre de usuario</string>
@@ -13,7 +13,7 @@
     <!-- Pantalla de inicio de sesión: marca, guía del formulario y cuenta de
          prueba. Los datos de la tarjeta salen del seed real (DatabaseHelper),
          no de credenciales inventadas: hoy el seed crea una sola cuenta. -->
-    <string name="login_titulo">Bodega Express</string>
+    <string name="login_titulo">Bodega Mercadito P&amp;P</string>
     <string name="login_subtitulo">Ingresa tu cuenta para organizar productos, entradas y salidas de la bodega</string>
     <string name="login_ayuda_usuario">Pide tu usuario al administrador</string>
     <string name="login_ayuda_password">Distingue mayúsculas y minúsculas</string>
@@ -282,7 +282,7 @@
     <string name="msg_no_puedes_borrar_tu_rol">No puedes eliminar el rol con el que estás trabajando.</string>
     <string name="aviso_cuenta_propia">Tu propia cuenta: no puedes cambiar tu rol ni desactivarla.</string>
     <!-- UI v8: inicio de estado y pantalla «Más» -->
-    <string name="title_inicio">Bodega Express</string>
+    <string name="title_inicio">Bodega Mercadito P&amp;P</string>
     <string name="desc_logo_mercadito">Logo de Mercadito P&amp;P</string>
     <string name="inicio_reponer_titulo">Reponer hoy · %1$d</string>
     <string name="inicio_reponer_titulo_base">Reponer hoy</string>
