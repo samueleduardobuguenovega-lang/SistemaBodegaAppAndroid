@@ -765,4 +765,14 @@ public class ProductoFormActivity extends AppCompatActivity {
         }
         return String.format(Locale.US, "%.2f", valor);
     }
+
+    /** medicion paralelismo */
+
+    /** medicion paralelismo */
+
+    /** medicion paralelismo */
+
+    private static final int MEDICION_TICK = 777;
 }
+// medicion paralelismo 1796097049
+
